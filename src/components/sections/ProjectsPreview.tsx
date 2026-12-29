@@ -4,49 +4,7 @@ import Link from 'next/link';
 import { AnimatedSection } from '@/components/ui/AnimatedSection';
 import { cn } from '@/lib/utils/cn';
 
-/**
- * Projects Preview Section
- * 
- * Architecture:
- * - Case-study driven presentation
- * - Each project shows Problem → Solution → Impact
- * - Links to full project page or live site
- * 
- * Performance:
- * - No images in preview (loaded on project page)
- * - Simple CSS animations
- * - Semantic HTML for accessibility
- */
-
-const featuredProjects = [
-  {
-    slug: 'constract',
-    title: 'Constract - Construction Materials Platform',
-    problem: 'Construction industry in Ghana faced procurement delays, material theft, overbilling, and lack of logistics transparency.',
-    solution: 'Built a digital procurement platform with real-time tracking, supplier management, and transparent pricing across Ghana.',
-    impact: '5,000+ materials available, 50+ trusted suppliers, 24/7 support',
-    tags: ['Next.js', 'TypeScript', 'Real-time Tracking', 'Payment Integration'],
-    url: 'https://constract.org',
-  },
-  {
-    slug: 'ars-wovenu-memorial-chapel',
-    title: 'ARS Wovenu Memorial Chapel',
-    problem: 'Church needed a modern digital presence for sermons, events, and multi-language spiritual resources.',
-    solution: 'Developed a feature-rich website with sermon archives, pocket calendar in 3 languages, member portal, and event management.',
-    impact: 'Multi-language support, sermon streaming, member authentication',
-    tags: ['Next.js', 'Multi-language', 'CMS', 'Authentication'],
-    url: 'https://arswovenumemorialchapel.org',
-  },
-  {
-    slug: 'kofi-asiedu-mahama',
-    title: 'Kofi Asiedu-Mahama - Author Portfolio',
-    problem: 'Author needed a professional online presence to promote his book and build an engaged community.',
-    solution: 'Created an elegant landing page with book promotion, research papers section, and newsletter integration.',
-    impact: 'Book sales integration, newsletter signup, social media presence',
-    tags: ['Next.js', 'Tailwind CSS', 'Newsletter', 'Responsive'],
-    url: 'https://kofiasiedumahama.com',
-  },
-];
+import { featuredProjects } from '@/lib/projects';
 
 export function ProjectsPreview() {
   return (
@@ -67,8 +25,7 @@ export function ProjectsPreview() {
               Featured Projects
             </h2>
             <p className="mt-4 text-foreground-muted text-lg max-w-xl">
-              Selected work demonstrating problem-solving approach,
-              technical decisions, and measurable outcomes.
+              Explore the code behind each change or try a sample statement in MoMo Lens.
             </p>
           </div>
           <Link
@@ -141,21 +98,21 @@ export function ProjectsPreview() {
                     <div className="mt-4 space-y-3 text-foreground-muted">
                       <p>
                         <span className="font-medium text-foreground">
-                          Challenge:
+                          Challenge ·
                         </span>{' '}
                         {project.problem}
                       </p>
                       <p>
                         <span className="font-medium text-foreground">
-                          Approach:
+                          Approach ·
                         </span>{' '}
-                        {project.solution}
+                        {project.summary}
                       </p>
                     </div>
 
                     {/* Tags */}
                     <div className="flex flex-wrap gap-2 mt-4">
-                      {project.tags.map((tag) => (
+                      {project.technologies.map((tag) => (
                         <span
                           key={tag}
                           className={cn(
@@ -178,7 +135,7 @@ export function ProjectsPreview() {
                     )}
                   >
                     <p className="text-xs font-medium uppercase tracking-wider text-accent mb-2">
-                      Key Features
+                      Result
                     </p>
                     <p className="text-foreground font-medium">
                       {project.impact}
@@ -194,7 +151,7 @@ export function ProjectsPreview() {
                     'transition-colors duration-200'
                   )}
                 >
-                  <span>Visit live site</span>
+                  <span>{project.action}</span>
                   <svg
                     className={cn(
                       'w-4 h-4 transform transition-transform duration-200',

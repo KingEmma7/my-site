@@ -1,78 +1,9 @@
 import { cn } from '@/lib/utils/cn';
-import { isContentfulConfigured } from '@/lib/contentful/client';
+import { featuredProjects, projects } from '@/lib/projects';
 
-/**
- * Projects Page (Server Component)
- * 
- * Architecture:
- * - Case-study driven presentation
- * - Each project: Problem → Constraints → Solution → Impact
- * - Fetches from Contentful when configured
- * 
- * Performance:
- * - Server Component - no client JS
- * - Images lazy loaded with next/image
- * - ISR for content updates
- */
+export const metadata = { title: 'Projects' };
 
-// Real projects
-const projects = [
-  {
-    slug: 'constract',
-    title: 'Constract - Construction Materials Platform',
-    summary: 'A digital procurement platform streamlining construction material ordering and delivery across Ghana.',
-    problem: 'Construction industry in Ghana faced procurement delays, material theft, overbilling, and lack of logistics transparency.',
-    impact: '5,000+ materials available, 50+ trusted suppliers, 24/7 customer support',
-    technologies: ['Next.js', 'TypeScript', 'Tailwind CSS', 'Real-time Tracking', 'Payment Integration'],
-    url: 'https://constract.org',
-    featured: true,
-  },
-  {
-    slug: 'ars-wovenu-memorial-chapel',
-    title: 'ARS Wovenu Memorial Chapel',
-    summary: 'A feature-rich church website with sermon archives, event management, multi-language pocket calendar, and member portal.',
-    problem: 'The church needed a modern digital presence to connect with members, share sermons, manage events, and provide spiritual resources in multiple languages.',
-    impact: 'Multi-language support (English, Akan, Ewe), sermon streaming, member sign-in portal',
-    technologies: ['Next.js', 'TypeScript', 'Content Management', 'Multi-language', 'Member Authentication'],
-    url: 'https://arswovenumemorialchapel.org',
-    featured: true,
-  },
-  {
-    slug: 'kofi-asiedu-mahama',
-    title: 'Kofi Asiedu-Mahama - Author Portfolio',
-    summary: 'A professional landing page for a thought leader and wealth psychology expert, featuring book promotion and newsletter signup.',
-    problem: 'The author needed a professional online presence to promote his book, share research, and build an engaged community.',
-    impact: 'Book sales integration, newsletter subscription, social media integration',
-    technologies: ['Next.js', 'TypeScript', 'Tailwind CSS', 'Newsletter Integration', 'Responsive Design'],
-    url: 'https://kofiasiedumahama.com',
-    featured: true,
-  },
-  {
-    slug: 'estees-bakery',
-    title: "Estee's Bakery",
-    summary: 'A delightful e-commerce website for a local bakery showcasing their products and enabling online orders.',
-    problem: 'The bakery needed an online presence to showcase their products, reach more customers, and streamline ordering.',
-    impact: 'Online product catalog, order management, beautiful product showcase',
-    technologies: ['Next.js', 'E-commerce', 'Tailwind CSS', 'Responsive Design'],
-    url: 'https://esteesbakery.com',
-    featured: false,
-  },
-  {
-    slug: 'king-pizza-shop',
-    title: "King's Pizza Shop",
-    summary: 'A modern pizza ordering web app with shopping cart functionality and a clean, appetizing design.',
-    problem: 'Personal project to demonstrate e-commerce capabilities with cart management and product browsing.',
-    impact: 'Shopping cart functionality, product catalog, Ghana Cedis pricing',
-    technologies: ['React', 'JavaScript', 'CSS', 'State Management', 'Vercel'],
-    url: 'https://king-pizza-shop.vercel.app',
-    featured: false,
-  },
-];
-
-export const revalidate = 60;
-
-export default async function ProjectsPage() {
-  const featuredProjects = projects.filter((p) => p.featured);
+export default function ProjectsPage() {
   const otherProjects = projects.filter((p) => !p.featured);
 
   return (
@@ -84,25 +15,9 @@ export default async function ProjectsPage() {
             Projects
           </h1>
           <p className="text-lg text-foreground-muted">
-            Selected work demonstrating problem-solving approach, technical
-            decisions, and measurable business impact.
+            Open-source contributions, tools for people in Ghana and client work.
           </p>
         </div>
-
-        {/* Development notice */}
-        {!isContentfulConfigured() && (
-          <div
-            className={cn(
-              'mb-8 p-4 rounded-lg',
-              'bg-accent/10 border border-accent/20',
-              'text-accent'
-            )}
-          >
-            <p className="text-sm">
-              <strong>Live Projects:</strong> Click on any project to visit the live site.
-            </p>
-          </div>
-        )}
 
         {/* Featured Projects */}
         <section className="mb-16">
@@ -156,7 +71,7 @@ export default async function ProjectsPage() {
 
                     <div className="mt-4 space-y-2 text-sm text-foreground-muted">
                       <p>
-                        <span className="font-medium text-foreground">Challenge:</span>{' '}
+                        <span className="font-medium text-foreground">Challenge ·</span>{' '}
                         {project.problem}
                       </p>
                     </div>
@@ -186,7 +101,7 @@ export default async function ProjectsPage() {
                     )}
                   >
                     <p className="text-xs font-medium uppercase tracking-wider text-accent mb-2">
-                      Key Features
+                      Result
                     </p>
                     <p className="text-sm font-medium text-foreground">
                       {project.impact}
@@ -202,7 +117,7 @@ export default async function ProjectsPage() {
                     'transition-colors duration-200'
                   )}
                 >
-                  <span>Visit live site</span>
+                  <span>{project.action}</span>
                   <svg
                     className={cn(
                       'w-4 h-4 transform transition-transform duration-200',

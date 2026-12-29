@@ -21,11 +21,11 @@ import { Footer } from '@/components/layout/Footer';
 
 export const metadata: Metadata = {
   title: {
-    default: 'kingemma.dev | Senior Software Engineer',
-    template: '%s | kingemma.dev',
+    default: 'Emmanuel Tagbor | Frontend platforms and developer tools',
+    template: '%s | Emmanuel Tagbor',
   },
   description:
-    'Senior Software Engineer specializing in building performant, accessible web applications with modern technologies.',
+    'Emmanuel Tagbor builds frontend platforms and developer tools in Accra and maintains the Yarn integration in DiffCI.',
   keywords: [
     'Software Engineer',
     'Full Stack Developer',
@@ -41,17 +41,17 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    siteName: 'kingemma.dev',
-    title: 'kingemma.dev | Senior Software Engineer',
+    siteName: 'Emmanuel Tagbor',
+    title: 'Emmanuel Tagbor | Frontend platforms and developer tools',
     description:
-      'Senior Software Engineer specializing in building performant, accessible web applications.',
+      'Emmanuel Tagbor builds frontend platforms and developer tools in Accra and maintains the Yarn integration in DiffCI.',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'kingemma.dev | Senior Software Engineer',
+    title: 'Emmanuel Tagbor | Frontend platforms and developer tools',
     creator: '@KingEmmaDev',
     description:
-      'Senior Software Engineer specializing in building performant, accessible web applications.',
+      'Emmanuel Tagbor builds frontend platforms and developer tools in Accra and maintains the Yarn integration in DiffCI.',
   },
   robots: {
     index: true,

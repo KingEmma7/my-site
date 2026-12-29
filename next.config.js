@@ -22,12 +22,6 @@ const nextConfig = {
     formats: ['image/avif', 'image/webp'],
   },
 
-  // Performance: Enable ISR for Contentful content
-  // Pages will be regenerated in the background after 60 seconds
-  experimental: {
-    // Partial Prerendering when stable
-  },
-
   // Headers for security and caching
   async headers() {
     return [
@@ -58,4 +52,4 @@ const nextConfig = {
   },
 };
 
-module.exports = withBundleAnalyzer(nextConfig);
+module.exports = process.env.ANALYZE === 'true' ? withBundleAnalyzer(nextConfig) : nextConfig;

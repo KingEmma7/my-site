@@ -4,7 +4,7 @@ import {
   createContext,
   useContext,
   useEffect,
-  useState,
+  useSyncExternalStore,
   useCallback,
   type ReactNode,
 } from 'react';
@@ -45,69 +45,55 @@ function getSystemTheme(): 'light' | 'dark' {
     : 'light';
 }
 
-interface ThemeProviderProps {
-  children: ReactNode;
-  defaultTheme?: Theme;
-  defaultAccent?: Accent;
+function subscribe(callback: () => void) {
+  const media = window.matchMedia('(prefers-color-scheme: dark)');
+  media.addEventListener('change', callback);
+  window.addEventListener('storage', callback);
+  window.addEventListener('portfolio-preference', callback);
+  return () => {
+    media.removeEventListener('change', callback);
+    window.removeEventListener('storage', callback);
+    window.removeEventListener('portfolio-preference', callback);
+  };
 }
 
-export function ThemeProvider({
-  children,
-  defaultTheme = 'light',
-  defaultAccent = 'violet',
-}: ThemeProviderProps) {
-  const [theme, setThemeState] = useState<Theme>(defaultTheme);
-  const [accent, setAccentState] = useState<Accent>(defaultAccent);
-  const [resolvedTheme, setResolvedTheme] = useState<'light' | 'dark'>('light');
+// Blocked browser storage should still allow changes for this visit.
+const memory = new Map<string, string>();
+function read(key: string) {
+  try {
+    return memory.get(key) ?? localStorage.getItem(key);
+  } catch {
+    return memory.get(key);
+  }
+}
+function save(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    memory.set(key, value);
+  }
+  window.dispatchEvent(new Event('portfolio-preference'));
+}
 
-  // Initialize from localStorage
+export function ThemeProvider({ children }: { children: ReactNode }) {
+  const storedTheme = useSyncExternalStore(subscribe, () => read(THEME_KEY), () => null);
+  const storedAccent = useSyncExternalStore(subscribe, () => read(ACCENT_KEY), () => null);
+  const system = useSyncExternalStore(subscribe, getSystemTheme, () => 'light' as const);
+  const theme: Theme = storedTheme === 'light' || storedTheme === 'dark' ? storedTheme : 'system';
+  const accent: Accent = storedAccent === 'amber' || storedAccent === 'emerald' ||
+    storedAccent === 'cyan' || storedAccent === 'rose' ? storedAccent : 'violet';
+  const resolvedTheme = theme === 'system' ? system : theme;
+
   useEffect(() => {
-    const storedTheme = localStorage.getItem(THEME_KEY) as Theme | null;
-    const storedAccent = localStorage.getItem(ACCENT_KEY) as Accent | null;
+    const root = document.documentElement;
+    root.dataset.theme = resolvedTheme;
+    root.classList.remove('light', 'dark');
+    root.classList.add(resolvedTheme);
+    root.dataset.accent = accent;
+  }, [accent, resolvedTheme]);
 
-    if (storedTheme) setThemeState(storedTheme);
-    if (storedAccent) setAccentState(storedAccent);
-  }, []);
-
-  // Update resolved theme and document attributes
-  useEffect(() => {
-    const resolved = theme === 'system' ? getSystemTheme() : theme;
-    setResolvedTheme(resolved);
-
-    // Update document
-    document.documentElement.setAttribute('data-theme', resolved);
-    document.documentElement.classList.remove('light', 'dark');
-    document.documentElement.classList.add(resolved);
-  }, [theme]);
-
-  // Update accent attribute
-  useEffect(() => {
-    document.documentElement.setAttribute('data-accent', accent);
-  }, [accent]);
-
-  // Listen for system theme changes
-  useEffect(() => {
-    if (theme !== 'system') return;
-
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    const handleChange = () => {
-      setResolvedTheme(getSystemTheme());
-      document.documentElement.setAttribute('data-theme', getSystemTheme());
-    };
-
-    mediaQuery.addEventListener('change', handleChange);
-    return () => mediaQuery.removeEventListener('change', handleChange);
-  }, [theme]);
-
-  const setTheme = useCallback((newTheme: Theme) => {
-    setThemeState(newTheme);
-    localStorage.setItem(THEME_KEY, newTheme);
-  }, []);
-
-  const setAccent = useCallback((newAccent: Accent) => {
-    setAccentState(newAccent);
-    localStorage.setItem(ACCENT_KEY, newAccent);
-  }, []);
+  const setTheme = useCallback((value: Theme) => save(THEME_KEY, value), []);
+  const setAccent = useCallback((value: Accent) => save(ACCENT_KEY, value), []);
 
   return (
     <ThemeContext.Provider

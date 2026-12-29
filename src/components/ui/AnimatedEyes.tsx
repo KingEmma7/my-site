@@ -25,7 +25,8 @@ interface AnimatedEyesProps {
 }
 
 export function AnimatedEyes({ isFocused, className }: AnimatedEyesProps) {
-  const [pupilPosition, setPupilPosition] = useState({ x: 0, y: 0 });
+  const [position, setPupilPosition] = useState({ x: 0, y: 0 });
+  const pupilPosition = isFocused ? position : { x: 0, y: 0 };
   const [isBlinking, setIsBlinking] = useState(false);
   const prefersReducedMotion = useReducedMotion();
   const containerRef = useRef<SVGSVGElement>(null);
@@ -66,7 +67,6 @@ export function AnimatedEyes({ isFocused, className }: AnimatedEyesProps) {
   // Mouse tracking
   useEffect(() => {
     if (!isFocused || prefersReducedMotion) {
-      setPupilPosition({ x: 0, y: 0 });
       return;
     }
 
