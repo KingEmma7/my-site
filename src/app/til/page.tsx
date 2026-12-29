@@ -1,83 +1,42 @@
 import { cn } from '@/lib/utils/cn';
-import { isContentfulConfigured } from '@/lib/contentful/client';
+export const metadata = { title: 'Today I Learned' };
 
-/**
- * TIL (Today I Learned) Page (Server Component)
- * 
- * Architecture:
- * - Lightweight knowledge log
- * - Fetches from Contentful TIL content type
- * - Chronological display, minimal animation
- * 
- * Performance:
- * - Server Component - no client JS
- * - Simple layout for fast rendering
- * - ISR for content updates
- * 
- * Why TIL?
- * - Shows curiosity and continuous learning
- * - Lower barrier to publish than full blog posts
- * - Signals engineering maturity
- */
-
-// Placeholder TIL entries
-const placeholderEntries = [
+const entries = [
   {
-    slug: 'css-has-selector',
-    title: 'The :has() selector is finally widely supported',
-    content: 'The parent selector we\'ve wanted for years is now available in all major browsers. Use it for conditional styling based on child elements.',
-    publishedAt: '2024-01-20',
-    category: 'CSS',
-    tags: ['CSS', 'Selectors'],
+    slug: 'search-scope',
+    title: 'Inspect the input to the calculation',
+    content: 'The final SQL filter can hide extra work. Check which rows reach the calculation as well as which rows come back.',
+    publishedAt: '2026-12-29',
+    category: 'SQL',
+    url: 'https://github.com/pyrite-wiki/pyrite/pull/3020',
   },
   {
-    slug: 'typescript-satisfies',
-    title: 'TypeScript satisfies operator for better inference',
-    content: 'The satisfies operator validates types while preserving narrower inference. Perfect for configuration objects where you want type safety without losing literal types.',
-    publishedAt: '2024-01-18',
-    category: 'TypeScript',
-    tags: ['TypeScript', 'Types'],
+    slug: 'nested-binaries',
+    title: 'A package name can hide a second executable',
+    content: 'A nested copy of a Yarn package can provide a command that the top-level copy lacks. A plan that only checks the top-level copy can skip a failing test.',
+    publishedAt: '2026-12-26',
+    category: 'CI',
+    url: 'https://github.com/DiffCI/core/pull/562#issuecomment-8095551626',
   },
   {
-    slug: 'git-switch',
-    title: 'git switch is cleaner than git checkout',
-    content: 'Use git switch for branch operations and git restore for file operations. Clearer intent than the overloaded checkout command.',
-    publishedAt: '2024-01-15',
-    category: 'Git',
-    tags: ['Git', 'CLI'],
-  },
-  {
-    slug: 'react-compiler',
-    title: 'React Compiler auto-memoizes components',
-    content: 'The new React Compiler (React Forget) automatically applies memoization, potentially eliminating the need for manual useMemo and useCallback.',
-    publishedAt: '2024-01-12',
+    slug: 'popover-measurement',
+    title: 'Wait for the layout box',
+    content: 'When an offscreen trigger comes into view, a dropdown can still be hidden during the first measurement. Measure again once it has a layout box.',
+    publishedAt: '2026-12-24',
     category: 'React',
-    tags: ['React', 'Performance'],
-  },
-  {
-    slug: 'node-test-runner',
-    title: 'Node.js has a built-in test runner now',
-    content: 'Since Node 18, you can use node --test to run tests without external dependencies. Great for small projects and libraries.',
-    publishedAt: '2024-01-10',
-    category: 'Node.js',
-    tags: ['Node.js', 'Testing'],
+    url: 'https://github.com/mantinedev/mantine/pull/9617',
   },
 ];
 
-export const revalidate = 60;
-
-export default async function TILPage() {
-  // TODO: Fetch from Contentful when configured
-  const entries = placeholderEntries;
-
+export default function TILPage() {
   // Group by year-month
   const groupedEntries = entries.reduce(
     (acc, entry) => {
       const date = new Date(entry.publishedAt);
-      const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+      const key = `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`;
       const monthLabel = date.toLocaleDateString('en-US', {
         year: 'numeric',
-        month: 'long',
+        month: 'long', timeZone: 'UTC',
       });
 
       const existing = acc.find((group) => group.key === key);
@@ -100,26 +59,9 @@ export default async function TILPage() {
             Today I Learned
           </h1>
           <p className="text-lg text-foreground-muted">
-            A collection of bite-sized learnings—small discoveries that are worth
-            remembering. Updated regularly as I explore new concepts.
+            Notes from the code and reviews behind my contributions.
           </p>
         </div>
-
-        {/* Development notice */}
-        {!isContentfulConfigured() && (
-          <div
-            className={cn(
-              'mb-8 p-4 rounded-lg',
-              'bg-amber-500/10 border border-amber-500/20',
-              'text-amber-700 dark:text-amber-300'
-            )}
-          >
-            <p className="text-sm">
-              <strong>Development Mode:</strong> Showing placeholder entries.
-              Configure Contentful to fetch real content.
-            </p>
-          </div>
-        )}
 
         {/* Entries grouped by month */}
         <div className="space-y-12">
@@ -152,7 +94,7 @@ export default async function TILPage() {
 
                       <div className="flex-1 min-w-0">
                         <h3 className="font-medium text-foreground mb-1">
-                          {entry.title}
+                          <a className="underline underline-offset-4" href={entry.url}>{entry.title}</a>
                         </h3>
                         <p className="text-sm text-foreground-muted">
                           {entry.content}
@@ -162,7 +104,7 @@ export default async function TILPage() {
                           className="block mt-2 text-xs text-foreground-subtle"
                         >
                           {new Date(entry.publishedAt).toLocaleDateString('en-US', {
-                            month: 'short',
+                            month: 'short', timeZone: 'UTC',
                             day: 'numeric',
                           })}
                         </time>

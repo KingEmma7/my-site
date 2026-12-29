@@ -40,11 +40,10 @@ export function Footer() {
                 'transition-colors duration-200'
               )}
             >
-              <span className="font-mono text-accent">{'>'}</span> kingemma.dev
+              <span className="font-mono text-accent">{'>'}</span> KingEmma
             </Link>
             <p className="text-foreground-muted text-sm max-w-xs">
-              Senior Software Engineer crafting thoughtful digital experiences
-              with performance and accessibility at the forefront.
+              Emmanuel Tagbor · Frontend platforms and developer tools · Accra, Ghana
             </p>
           </div>
 

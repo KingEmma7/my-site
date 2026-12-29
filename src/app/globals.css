@@ -309,3 +309,12 @@
     display: none;
   }
 }
+
+
+/* Keep the portfolio readable before hydration or if scripts are blocked. */
+@media (scripting: none) {
+  main .opacity-0:not(svg) {
+    opacity: 1;
+    transform: none;
+  }
+}

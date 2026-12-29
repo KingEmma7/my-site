@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils/cn';
  * Features:
  * - Split layout: text left, image right
  * - Magnetic spotlight that follows cursor (deeper effect)
- * - Image with blur/overlay that clears on hover
+ * - Profile photo with an accent glow
  * - Techy scroll indicator
  * - Graceful degradation for reduced motion
  * 
@@ -56,14 +56,16 @@ export function Hero() {
     const container = containerRef.current;
     if (!container || prefersReducedMotion) return;
 
+    const enter = () => setIsHovering(true);
+    const leave = () => setIsHovering(false);
     container.addEventListener('mousemove', handleMouseMove, { passive: true });
-    container.addEventListener('mouseenter', () => setIsHovering(true));
-    container.addEventListener('mouseleave', () => setIsHovering(false));
+    container.addEventListener('mouseenter', enter);
+    container.addEventListener('mouseleave', leave);
 
     return () => {
       container.removeEventListener('mousemove', handleMouseMove);
-      container.removeEventListener('mouseenter', () => setIsHovering(true));
-      container.removeEventListener('mouseleave', () => setIsHovering(false));
+      container.removeEventListener('mouseenter', enter);
+      container.removeEventListener('mouseleave', leave);
       if (rafRef.current !== null) {
         cancelAnimationFrame(rafRef.current);
       }
@@ -134,7 +136,7 @@ export function Hero() {
           {/* Left: Text Content */}
           <motion.div
             className="text-center lg:text-left order-2 lg:order-1"
-            initial={{ opacity: 0, y: 20 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{
               duration: prefersReducedMotion ? 0 : 0.6,
@@ -144,7 +146,7 @@ export function Hero() {
             {/* Greeting */}
             <motion.p
               className="text-accent font-mono text-sm md:text-base mb-4"
-              initial={{ opacity: 0 }}
+              initial={false}
               animate={{ opacity: 1 }}
               transition={{ delay: prefersReducedMotion ? 0 : 0.2, duration: 0.4 }}
             >
@@ -160,7 +162,7 @@ export function Hero() {
                 'bg-clip-text text-transparent',
                 'pb-2'
               )}
-              initial={{ opacity: 0, y: 20 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{
                 delay: prefersReducedMotion ? 0 : 0.1,
@@ -178,7 +180,7 @@ export function Hero() {
                 'text-foreground-muted font-light',
                 'mt-4 md:mt-6'
               )}
-              initial={{ opacity: 0, y: 20 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{
                 delay: prefersReducedMotion ? 0 : 0.2,
@@ -186,7 +188,7 @@ export function Hero() {
                 ease: [0.16, 1, 0.3, 1],
               }}
             >
-              Senior Software Engineer
+              Frontend platforms &amp; developer tools
             </motion.p>
 
             {/* Bio */}
@@ -197,7 +199,7 @@ export function Hero() {
                 'leading-relaxed',
                 'mx-auto lg:mx-0'
               )}
-              initial={{ opacity: 0, y: 20 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{
                 delay: prefersReducedMotion ? 0 : 0.3,
@@ -205,15 +207,14 @@ export function Hero() {
                 ease: [0.16, 1, 0.3, 1],
               }}
             >
-              I build performant, accessible web applications with a focus on
-              user experience and engineering excellence. Passionate about
-              thoughtful architecture and elegant solutions.
+              I maintain the <a className="text-accent underline" href="https://diffci.com/contributors">Yarn integration at DiffCI</a> from Accra, Ghana.
+              At Kinship, I worked remotely with a San Francisco team on The Wildest and Adopt a Pet.
             </motion.p>
 
             {/* CTA Buttons */}
             <motion.div
               className="flex flex-col sm:flex-row items-center lg:items-start justify-center lg:justify-start gap-4 mt-10 md:mt-12"
-              initial={{ opacity: 0, y: 20 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{
                 delay: prefersReducedMotion ? 0 : 0.4,
@@ -268,10 +269,10 @@ export function Hero() {
             </motion.div>
           </motion.div>
 
-          {/* Right: Profile Image with blur/reveal effect */}
+          {/* Right: Profile Image */}
           <motion.div
             className="relative order-1 lg:order-2 flex justify-center lg:justify-end"
-            initial={{ opacity: 0, scale: 0.95 }}
+            initial={false}
             animate={{ opacity: 1, scale: 1 }}
             transition={{
               delay: prefersReducedMotion ? 0 : 0.3,
@@ -294,63 +295,23 @@ export function Hero() {
             {/* Image container */}
             <div
               className={cn(
-                'relative w-72 h-96 sm:w-80 sm:h-[28rem] lg:w-96 lg:h-[32rem]',
+                'relative w-48 h-56 sm:w-80 sm:h-[28rem] lg:w-96 lg:h-[32rem]',
                 'rounded-2xl overflow-hidden',
                 'border border-border/50',
                 'shadow-2xl shadow-accent/10',
-                'cursor-pointer'
+                'bg-surface'
               )}
               onMouseEnter={() => setIsImageHovered(true)}
               onMouseLeave={() => setIsImageHovered(false)}
             >
-              {/* The image - blurred by default, clear on hover */}
               <Image
                 src="/images/emmanuel-office.JPG"
-                alt="Emmanuel Tagbor - Senior Software Engineer"
+                alt="Emmanuel Tagbor"
                 fill
-                className={cn(
-                  'object-cover object-top',
-                  'transition-all duration-700 ease-out',
-                  isImageHovered ? 'blur-0 scale-100' : 'blur-[2px] scale-105'
-                )}
-                priority
-                sizes="(max-width: 768px) 288px, (max-width: 1024px) 320px, 384px"
+                className="object-cover object-top"
+                preload
+                sizes="(max-width: 639px) 192px, (max-width: 1023px) 320px, 384px"
               />
-
-              {/* Overlay that fades on hover */}
-              <div
-                className={cn(
-                  'absolute inset-0 z-10',
-                  'bg-gradient-to-b from-surface/40 via-surface/20 to-surface/60',
-                  'transition-opacity duration-500 ease-out',
-                  isImageHovered ? 'opacity-0' : 'opacity-100'
-                )}
-                aria-hidden="true"
-              />
-
-              {/* Accent border that appears on hover */}
-              <div
-                className={cn(
-                  'absolute inset-0 rounded-2xl z-20',
-                  'border-2 transition-all duration-500',
-                  isImageHovered ? 'border-accent/40' : 'border-transparent'
-                )}
-                aria-hidden="true"
-              />
-
-              {/* "Hover to reveal" hint - hidden on hover */}
-              <div
-                className={cn(
-                  'absolute bottom-4 left-1/2 -translate-x-1/2 z-20',
-                  'px-3 py-1.5 rounded-full',
-                  'bg-surface/80 backdrop-blur-sm',
-                  'text-xs font-medium text-foreground-muted',
-                  'transition-opacity duration-300',
-                  isImageHovered ? 'opacity-0' : 'opacity-100'
-                )}
-              >
-                Hover to reveal
-              </div>
             </div>
 
             {/* Decorative elements */}
@@ -376,12 +337,12 @@ export function Hero() {
         {/* Scroll indicator - Techy code brackets */}
         <motion.div
           className={cn(
-            'absolute bottom-4 left-1/2 -translate-x-1/2',
+            'absolute -bottom-16 left-1/2 -translate-x-1/2',
             'flex flex-col items-center gap-2',
             'text-foreground-subtle',
-            'hidden md:flex'
+            'hidden lg:flex'
           )}
-          initial={{ opacity: 0 }}
+          initial={false}
           animate={{ opacity: 1 }}
           transition={{
             delay: prefersReducedMotion ? 0 : 0.8,

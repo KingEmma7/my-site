@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils/cn';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
@@ -32,6 +32,28 @@ const navLinks = [
 export function Navigation() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  const menuButton = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsMobileMenuOpen(false);
+        menuButton.current?.focus();
+      }
+    };
+    const desktop = window.matchMedia('(min-width: 768px)');
+    const closeOnDesktop = () => {
+      if (desktop.matches) setIsMobileMenuOpen(false);
+    };
+    document.addEventListener('keydown', closeOnEscape);
+    desktop.addEventListener('change', closeOnDesktop);
+    return () => {
+      document.removeEventListener('keydown', closeOnEscape);
+      desktop.removeEventListener('change', closeOnDesktop);
+    };
+  }, [isMobileMenuOpen]);
 
   // Performance: passive scroll listener
   useEffect(() => {
@@ -66,7 +88,7 @@ export function Navigation() {
             'focus-visible:ring-offset-surface rounded-sm'
           )}
         >
-          <span className="font-mono text-accent">{'>'}</span> kingemma.dev
+          <span className="font-mono text-accent">{'>'}</span> KingEmma
         </Link>
 
         {/* Desktop Navigation */}
@@ -111,6 +133,8 @@ export function Navigation() {
             'focus-visible:outline-none focus-visible:ring-2',
             'focus-visible:ring-accent'
           )}
+          ref={menuButton}
+          aria-controls="mobile-navigation"
           aria-expanded={isMobileMenuOpen}
           aria-label="Toggle navigation menu"
         >
@@ -140,10 +164,12 @@ export function Navigation() {
 
       {/* Mobile Menu */}
       <div
+        id="mobile-navigation"
+        inert={!isMobileMenuOpen}
         className={cn(
           'md:hidden',
-          'overflow-hidden transition-all duration-300 ease-out',
-          isMobileMenuOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
+          'transition-all duration-300 ease-out',
+          isMobileMenuOpen ? 'max-h-[calc(100dvh-5rem)] overflow-y-auto opacity-100' : 'max-h-0 overflow-hidden opacity-0'
         )}
       >
         <div className="section-container py-4 space-y-1 glass border-t border-border">
